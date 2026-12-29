@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none';">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>Fee Drag Simulator · Zero Myth Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#101519;--panel:#182027;--line:#303d45;--ink:#f0f6f4;--muted:#b0c1c7;--mint:#78e6b3;--gold:#f4c477;--rose:#ffa2a6;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#162c27,transparent 58rem),var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:2;background:#10171b;border-bottom:1px solid var(--line)}
+.mast,.wrap{width:min(1220px,calc(100% - 48px));margin:auto}.mast{min-height:64px;display:flex;justify-content:space-between;align-items:center;gap:10px 24px;flex-wrap:wrap;padding:10px 0}
+.brand{display:flex;align-items:center;gap:12px;font-weight:850;letter-spacing:.06em}.brand-mark{width:19px;height:19px;border:2px solid var(--mint);transform:skewX(-13deg);background:linear-gradient(135deg,transparent 48%,var(--mint) 50%,transparent 58%)}
+.privacy{margin:0;color:var(--mint);font:12px/1.5 var(--mono)}.privacy small{color:var(--muted)}
+.wrap{padding:46px 0 44px}h1,h2,h3,p{margin:0}h1{font-size:clamp(2.5rem,6vw,5rem);letter-spacing:-.065em;line-height:1.04}h2{font-size:1.4rem;letter-spacing:-.025em}h3{font-size:1.05rem}.intro{color:var(--muted);margin-top:12px}
+.controls,.lane,.chart,.proof,details{background:var(--panel);border:1px solid var(--line);border-radius:14px}.controls{margin-top:28px;padding:19px}
+.inputs,.lanes,.advanced{display:grid;gap:14px}.inputs{grid-template-columns:repeat(4,minmax(0,1fr))}.lanes,.advanced{grid-template-columns:repeat(3,minmax(0,1fr))}
+label{display:block;color:var(--muted);font-size:.84rem;font-weight:650}output{font-family:var(--mono);font-variant-numeric:tabular-nums}
+input,select,button{font:inherit}input[type=number],select{width:100%;min-width:0;margin-top:6px;padding:8px 10px;color:var(--ink);background:#10171b;border:1px solid #405159;border-radius:7px;font-variant-numeric:tabular-nums}input[type=range]{width:100%;display:block;margin:13px 0 4px;accent-color:var(--mint)}
+button{cursor:pointer;border:1px solid #496058;border-radius:8px;background:#20332d;color:var(--ink);padding:7px 12px}button:hover{background:#2b453a}button.primary{background:var(--mint);color:#0c2118;font-weight:750}button.primary:hover{background:#acf3d0}
+:focus-visible{outline:2px solid #b9ffdf;outline-offset:3px}.presets,.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}.presets button{font-size:.82rem}
+.results-head,.chart-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:5px 20px}.results-head{margin:25px 0 10px}.results-head p,.fine,footer{font-size:.86rem;color:var(--muted)}
+.lane{--accent:var(--mint);padding:17px;border-top:3px solid var(--accent)}.lane:nth-child(2){--accent:var(--gold)}.lane:nth-child(3){--accent:var(--rose)}.lane output{display:block;color:var(--accent);font-size:clamp(1.08rem,2.55vw,2.35rem);font-weight:800;letter-spacing:-.065em;margin:3px 0}.lane .rate{font:.81rem/1.5 var(--mono);color:var(--muted);margin-top:3px}.lane .delta{min-height:1.55em;color:var(--accent);font:700 .82rem/1.5 var(--mono)}.fee-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.chart{padding:18px;margin-top:14px}.chart svg{display:block;width:100%;height:auto;margin-top:9px;overflow:visible}.chart svg text{font:14px var(--mono);fill:#c2d2d6}.grid{stroke:#34444c}.series{fill:none;stroke-width:3;stroke-linecap:round;vector-effect:non-scaling-stroke}.tick-horizon{stroke:#e5f0eb;stroke-dasharray:5 5}
+.proof{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px 22px;padding:16px 20px;margin-top:14px}.proof strong{font:800 clamp(1.7rem,4vw,3rem)/1 var(--mono);color:var(--gold);letter-spacing:-.07em}
+details{margin-top:14px;padding:14px 18px}summary{cursor:pointer;font-weight:760}details[open] summary{margin-bottom:12px}.advanced>div{min-width:0}.advanced .fine{margin-top:6px}.method{margin-top:14px}footer{margin-top:17px}.error{color:var(--rose);margin-top:8px}.error:empty{display:none}
+@media(max-width:860px){.inputs{grid-template-columns:repeat(2,minmax(0,1fr))}.lane{padding:12px}.fee-inputs{grid-template-columns:1fr}}
+@media(max-width:595px){.mast,.wrap{width:calc(100% - 28px)}.wrap{padding-top:29px}.lanes,.advanced{grid-template-columns:1fr}.fee-inputs{grid-template-columns:repeat(2,minmax(0,1fr))}.lane output{font-size:1.85rem}.proof{grid-template-columns:1fr}.chart svg text{font-size:17px}.chart{padding:12px}.wide-tick{display:none}}
+@media print{body,header,.chart,.lane,.proof{background:white;color:black}.controls,details,.actions,.privacy{display:none}.fine,footer,label,.lane output,.lane .delta,.proof strong,.results-head p{color:#222}.chart svg text{fill:#222}}
+</style>
+</head>
+<body>
+<header><div class="mast">
+  <div class="brand"><span class="brand-mark" aria-hidden="true"></span> ZERO MYTH LAB</div>
+  <p class="privacy" title="Page-initiated network resources after opening the document. Upload connections are disabled."><span id="privacy">Outbound requests: 0 · Bytes uploaded: 0 B</span> <small id="connection"></small></p>
+</div></header>
+<main class="wrap">
+  <h1>Fee Drag Simulator</h1>
+  <p class="intro">Compare three fee structures over the same investment path. Free, offline and zero-login.</p>
+  <section class="controls" aria-label="Investment assumptions">
+    <div class="inputs">
+      <label for="initial">Starting balance ($)<input id="initial" type="number" min="0" max="1000000000" step="any" value="25000"></label>
+      <label for="monthly">Monthly contribution ($)<input id="monthly" type="number" min="0" max="10000000" step="any" value="500"></label>
+      <label for="years">Horizon · <output id="year-label" for="years">35 years</output><input id="years" type="range" min="10" max="45" step="1" value="35"></label>
+      <label for="gross">Gross annual return (%)<input id="gross" type="number" min="-99" max="30" step="any" value="8.0"></label>
+    </div>
+    <div class="presets" aria-label="Starting balance presets">
+      <button type="button" data-balance="0">$0 Starter</button>
+      <button type="button" data-balance="25000">$25K Example</button>
+      <button type="button" data-balance="100000">$100K Rollover</button>
+    </div>
+    <p class="error" id="error" role="status"></p>
+  </section>
+  <section aria-labelledby="results-title">
+    <div class="results-head"><h2 id="results-title">Ending balance · <span id="result-year">35 years</span></h2><p id="contributed"></p></div>
+    <div class="lanes" aria-live="polite">
+      <div class="lane">
+        <h3>Low-cost index ETF</h3><p class="rate" id="etf-rate"></p><output id="etf-value"></output><p class="delta" id="etf-cost"></p>
+        <div class="fee-inputs"><label for="etf">Fund expense (%)<input id="etf" type="number" min="0" max="10" step="any" value="0.03"></label></div>
+      </div>
+      <div class="lane">
+        <h3>Mutual fund</h3><p class="rate" id="fund-rate"></p><output id="fund-value"></output><p class="delta" id="fund-cost"></p>
+        <div class="fee-inputs"><label for="fund">Fund expense (%)<input id="fund" type="number" min="0" max="10" step="any" value="0.75"></label></div>
+      </div>
+      <div class="lane">
+        <h3>Advisor + active fund</h3><p class="rate" id="advisor-rate"></p><output id="advisor-value"></output><p class="delta" id="advisor-cost"></p>
+        <div class="fee-inputs">
+          <label for="active">Fund expense (%)<input id="active" type="number" min="0" max="10" step="any" value="0.50"></label>
+          <label for="aum" id="aum-field">Advisor AUM (%)<input id="aum" type="number" min="0" max="10" step="any" value="1.00"></label>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="chart" aria-labelledby="chart-title">
+    <div class="chart-head"><h2 id="chart-title">Compounding over time</h2><p class="fine">Mint · ETF &nbsp; Gold · Fund &nbsp; Rose · Advisor</p></div>
+    <svg id="curves" viewBox="0 0 960 315" role="img" aria-label="Comparison of three ending balances by year"></svg>
+  </section>
+  <section class="proof" aria-labelledby="spiva">
+    <strong>89.93%</strong><div><h2 id="spiva">15-year large-cap underperformance</h2>
+    <p class="fine">Share of active U.S. large-cap funds trailing the S&amp;P 500. SPIVA U.S. Year-End 2025, Report 1a. Historical benchmark comparison.</p></div>
+  </section>
+  <details>
+    <summary>Advanced Calibration</summary>
+    <div class="advanced">
+      <div><label for="wrap">401(k) Admin Wrap Fee · <output id="wrap-label" for="wrap"></output><input id="wrap" type="range" min="0" max="1" step=".01" value="0"></label>
+      <p class="fine">Applied to all three lanes. Use for a separate plan charge shared by all options.</p></div>
+      <div><label for="structure">AUM vs Flat Retainer<select id="structure"><option value="aum">Percentage of AUM</option><option value="flat">Flat annual retainer</option></select></label>
+      <label for="flat">Flat retainer · <output id="flat-label" for="flat"></output><input id="flat" type="range" min="0" max="25000" step="50" value="2500"></label>
+      <label for="inflation">Retainer annual increase (%)<input id="inflation" type="number" min="0" max="10" step="any" value="0"></label>
+      <p class="fine" id="flat-break"></p></div>
+      <div><label for="tax">Taxable Turnover Tax Drag · <output id="tax-label" for="tax"></output><input id="tax" type="range" min="0" max="1.2" step=".01" value="0"></label>
+      <p class="fine">Illustrative extra annual drag on the mutual fund and advisor lanes. Leave at zero to exclude taxes.</p></div>
+    </div>
+  </details>
+  <div class="actions">
+    <button class="primary" id="csv" type="button">Download CSV</button>
+    <button id="audit" type="button">Download Audit JSON</button>
+    <button id="offline" type="button">Save offline copy</button>
+    <button id="print" type="button">Print audit sheet</button>
+  </div>
+  <footer>Educational illustration, not financial advice. Constant gross return and month-end contributions. All amounts are nominal USD. The $25,000 scenario is the episode’s starting assumption.</footer>
+</main>
+<script>
+"use strict";
+const DEFAULTS = Object.freeze({
+  initial: 25000, monthly: 500, years: 35, gross: 8,
+  etf: 0.03, fund: 0.75, active: 0.50, aum: 1, wrap: 0, tax: 0,
+  structure: "aum", flat: 2500, inflation: 0
+});
+const LANES = ["etf", "fund", "advisor"];
+const cents = n => Math.round(n * 100);
+const dollars = n => cents(n) / 100;
+const usd = new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"});
+const compact = new Intl.NumberFormat("en-US", {style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1});
+const amount = n => usd.format(dollars(n));
+const pct = n => n.toFixed(2) + "%";
+const node = id => document.getElementById(id);
+
+function simulate(inputs = DEFAULTS) {
+  const {initial, monthly, years, gross, etf, fund, active, aum, wrap, tax, structure, flat, inflation} = inputs;
+  const horizon = Math.max(40, years);
+  const rates = [etf + wrap, fund + wrap, active + wrap + (structure === "aum" ? aum : 0)];
+  const taxRates = [0, tax, tax];
+  const contribution = year => initial + 12 * year * monthly;
+  const states = LANES.map(() => ({balance: initial, fees: 0, tax: 0}));
+  let grossBalance = initial;
+  const snapshot = year => {
+    const row = {year, contribution: contribution(year), zeroFee: dollars(grossBalance), lanes: {}};
+    states.forEach((state, i) => {
+      row.lanes[LANES[i]] = {
+        balance: dollars(state.balance), fees: dollars(state.fees), tax: dollars(state.tax),
+        forgone: dollars(grossBalance - state.balance - state.fees - state.tax),
+        drag: dollars(grossBalance - state.balance),
+        vsEtf: (cents(state.balance) - cents(states[0].balance)) / 100
+      };
+    });
+    return row;
+  };
+  const rows = [snapshot(0)];
+  for (let month = 1; month <= horizon * 12; month++) {
+    grossBalance = grossBalance * (1 + gross / 1200) + monthly;
+    states.forEach((state, i) => {
+      const rateFee = state.balance * rates[i] / 1200;
+      const taxFee = state.balance * taxRates[i] / 1200;
+      const beforeRetainer = state.balance * (1 + (gross - rates[i] - taxRates[i]) / 1200);
+      const flatFee = i === 2 && structure === "flat"
+        ? Math.min(beforeRetainer, flat * (1 + inflation / 100) ** Math.floor((month - 1) / 12) / 12) : 0;
+      state.fees += rateFee + flatFee;
+      state.tax += taxFee;
+      state.balance = beforeRetainer - flatFee + monthly;
+    });
+    if (month % 12 === 0) rows.push(snapshot(month / 12));
+  }
+  return {model: "Nominal monthly compounding, end-of-month contributions", inputs, series: rows, selected: rows[years],
+    benchmark: {source: "SPIVA U.S. Year-End 2025, Report 1a", periodYears: 15, category: "All Large-Cap Funds", benchmark: "S&P 500", underperformingPct: 89.93}};
+}
+
+function readInputs() {
+  const inputs = {};
+  for (const key of Object.keys(DEFAULTS)) {
+    const control = node(key);
+    if (control.type === "number" && (!control.validity.valid || control.value === "")) {
+      throw new Error("Enter a value from " + control.min + " to " + control.max + " for " + control.labels[0].firstChild.textContent.trim() + ".");
+    }
+    inputs[key] = key === "structure" ? control.value : control.valueAsNumber;
+  }
+  return inputs;
+}
+
+function drawChart({inputs, series}) {
+  const narrow = window.matchMedia("(max-width: 595px)").matches;
+  const x0 = narrow ? 69 : 96, width = narrow ? 415 : 834, y0 = 22, height = 248;
+  const chartWidth = narrow ? 520 : 960;
+  const maxYear = series.at(-1).year;
+  const peak = Math.max(1, ...series.flatMap(row => LANES.map(lane => row.lanes[lane].balance)));
+  const magnitude = 10 ** Math.floor(Math.log10(peak / 4));
+  const step = [1, 2, 2.5, 5, 10].map(n => n * magnitude).find(n => n * 4 >= peak);
+  const x = year => x0 + width * year / maxYear;
+  const y = value => y0 + height * (1 - value / (4 * step));
+  let markup = "";
+  for (let i = 0; i <= 4; i++) {
+    const yy = y(i * step);
+    markup += `<path class="grid" d="M${x0} ${yy} h${width}"/><text x="${x0 - 10}" y="${yy + 5}" text-anchor="end">${compact.format(i * step)}</text>`;
+  }
+  for (let year = 0; year <= maxYear; year += 5) {
+    const tickClass = year % 10 === 0 ? "" : ' class="wide-tick"';
+    markup += `<text${tickClass} x="${x(year)}" y="299" text-anchor="middle">${year}Y</text>`;
+  }
+  markup += `<path class="tick-horizon" d="M${x(inputs.years)} ${y0} v${height}"/>`;
+  const colors = ["#78e6b3", "#f4c477", "#ffa2a6"];
+  LANES.forEach((lane, i) => {
+    const points = series.map(row => `${x(row.year)},${y(row.lanes[lane].balance)}`).join(" ");
+    markup += `<polyline class="series" stroke="${colors[i]}" points="${points}"/>
+      <circle cx="${x(inputs.years)}" cy="${y(series[inputs.years].lanes[lane].balance)}" r="5" fill="${colors[i]}"/>`;
+  });
+  const chart = node("curves");
+  chart.setAttribute("viewBox", `0 0 ${chartWidth} 315`);
+  chart.innerHTML = markup;
+  chart.setAttribute("aria-label", `Projected balances from year zero to year ${maxYear}. Marker at year ${inputs.years}.`);
+}
+
+function csvText(data) {
+  const fields = ["balance", "fees", "tax", "forgone", "drag", "vsEtf"];
+  const header = ["year", "contributions_usd", "zero_fee_usd", ...LANES.flatMap(lane => fields.map(field => lane + "_" + field + "_usd"))];
+  return [header.join(","), ...data.series.slice(1).map(row =>
+    [row.year, row.contribution.toFixed(2), row.zeroFee.toFixed(2),
+      ...LANES.flatMap(lane => fields.map(field => row.lanes[lane][field].toFixed(2)))].join(",")
+  )].join("\r\n") + "\r\n";
+}
+
+function download(filename, type, body) {
+  const url = URL.createObjectURL(new Blob([body], {type}));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+
+function monitorNetwork() {
+  const refresh = () => {
+    const observed = performance.getEntriesByType("resource").filter(entry => /^https?:/i.test(entry.name)).length;
+    node("privacy").textContent = `Outbound requests: ${observed} · Bytes uploaded: 0 B`;
+    node("connection").textContent = navigator.onLine ? "" : "· Offline";
+  };
+  if (typeof PerformanceObserver !== "undefined" && PerformanceObserver.supportedEntryTypes.includes("resource")) {
+    new PerformanceObserver(refresh).observe({type: "resource", buffered: true});
+  }
+  window.addEventListener("online", refresh);
+  window.addEventListener("offline", refresh);
+  refresh();
+}
+
+function start() {
+  const offlineFile = "<!doctype html>\n" + document.documentElement.outerHTML;
+  let current;
+
+  function update() {
+    node("year-label").textContent = node("years").value + " years";
+    node("wrap-label").textContent = pct(node("wrap").valueAsNumber);
+    node("tax-label").textContent = pct(node("tax").valueAsNumber);
+    node("flat-label").textContent = amount(node("flat").valueAsNumber) + " / yr";
+    node("aum-field").title = "Reference AUM rate for the flat-fee comparison";
+    try {
+      current = simulate(readInputs());
+      node("error").textContent = "";
+    } catch (error) {
+      current = null;
+      node("error").textContent = error.message + " Values below show the last valid inputs.";
+    }
+    for (const id of ["csv", "audit", "print"]) node(id).disabled = !current;
+    if (!current) return;
+
+    const {inputs, selected} = current;
+    node("result-year").textContent = inputs.years + " years";
+    node("contributed").textContent = amount(selected.contribution) + " contributed";
+    const fees = {
+      etf: pct(inputs.etf + inputs.wrap) + " annual fee",
+      fund: pct(inputs.fund + inputs.wrap) + " annual fee",
+      advisor: inputs.structure === "aum" ? pct(inputs.active + inputs.aum + inputs.wrap) + " annual fee"
+        : pct(inputs.active + inputs.wrap) + " + " + amount(inputs.flat) + "/yr"
+    };
+    for (const lane of LANES) {
+      node(lane + "-rate").textContent = fees[lane];
+      const row = selected.lanes[lane];
+      node(lane + "-value").textContent = amount(row.balance);
+      node(lane + "-cost").textContent = lane === "etf" ? "Comparison baseline"
+        : (row.vsEtf > 0 ? "+" : "") + amount(row.vsEtf) + (row.vsEtf < 0 ? " lost vs ETF" : " vs ETF");
+    }
+    node("flat-break").textContent = inputs.aum > 0
+      ? "Year-one annual charge breaks even at " + amount(100 * inputs.flat / inputs.aum) + " of assets."
+      : "Set a positive AUM rate to compare the annual charges.";
+    drawChart(current);
+  }
+
+  document.querySelectorAll("input,select").forEach(control => control.addEventListener("input", update));
+  document.querySelectorAll("[data-balance]").forEach(button => button.addEventListener("click", () => {
+    node("initial").value = button.dataset.balance;
+    update();
+  }));
+  node("csv").addEventListener("click", () => download("fee-drag.csv", "text/csv;charset=utf-8", csvText(current)));
+  node("audit").addEventListener("click", () => download("fee-drag-audit.json", "application/json", JSON.stringify(current, null, 2)));
+  node("offline").addEventListener("click", () => download("fee-drag-simulator.html", "text/html;charset=utf-8", offlineFile));
+  node("print").addEventListener("click", () => window.print());
+  window.matchMedia("(max-width: 595px)").addEventListener("change", () => {
+    if (current) drawChart(current);
+  });
+  monitorNetwork();
+  update();
+}
+
+if (typeof document !== "undefined") start();
+</script>
+</body>
+</html>
