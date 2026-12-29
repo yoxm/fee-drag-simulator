@@ -29,16 +29,179 @@ details{margin-top:14px;padding:14px 18px}summary{cursor:pointer;font-weight:760
 @media(max-width:860px){.inputs{grid-template-columns:repeat(2,minmax(0,1fr))}.lane{padding:12px}.fee-inputs{grid-template-columns:1fr}}
 @media(max-width:595px){.mast,.wrap{width:calc(100% - 28px)}.wrap{padding-top:29px}.lanes,.advanced{grid-template-columns:1fr}.fee-inputs{grid-template-columns:repeat(2,minmax(0,1fr))}.lane output{font-size:1.85rem}.proof{grid-template-columns:1fr}.chart svg text{font-size:17px}.chart{padding:12px}.wide-tick{display:none}}
 @media print{body,header,.chart,.lane,.proof{background:white;color:black}.controls,details,.actions,.privacy{display:none}.fine,footer,label,.lane output,.lane .delta,.proof strong,.results-head p{color:#222}.chart svg text{fill:#222}}
+
+    .lab-nav { padding-block: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 0 1rem; font-size: .82rem; font-weight: 600; }
+    .lab-nav a { display: inline-flex; align-items: center; min-height: 44px; color: #bbc4c8; text-decoration: none; }
+    .lab-nav a:first-child { color: #91dcbd; margin-right: auto; }
+    .lab-nav a:hover { color: #f4f2ed; text-decoration: underline; text-underline-offset: 4px; }
+    @media (max-width: 380px) { .lab-nav { gap: 0 .6rem; font-size: .76rem; } }
+    @media print { .lab-nav { display:none; } }
+  /* Episode workspace. Bundled inline so a saved tool works without the hub. */
+@media screen {
+  :root {
+    --lab-paper:#f5f5f0; --lab-muted:#b3bdbd; --lab-green:#94efc0;
+    --lab-line:#343c3d; --lab-panel:#1b2122; --lab-ink:#121617;
+    --lab-ease:cubic-bezier(.22,1,.36,1);
+    --green:var(--lab-green); --mint:var(--lab-green); --muted:var(--lab-muted);
+    --panel:var(--lab-panel); --line:var(--lab-line); --edge:var(--lab-line);
+    --bg:var(--lab-ink); --base:var(--lab-ink);
+    font-size:16px;
+    accent-color:var(--lab-green);
+  }
+  body {background:var(--lab-ink);color:var(--lab-paper);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+  ::selection {background:var(--lab-green);color:#101916}
+  body .lab-nav,body main,body footer.wrap,body .lab-head {
+    width:min(91%,1300px);margin-inline:auto;max-width:none;padding-inline:0;
+  }
+  body .lab-nav {min-height:70px;border-bottom:1px solid var(--lab-line);gap:20px}
+  .lab-nav a:first-child {color:var(--lab-paper);letter-spacing:-.035em;gap:9px;font-size:1.22rem;font-weight:740}
+  .lab-nav a:first-child svg {width:33px;height:28px;fill:var(--lab-green)}
+  .lab-nav a:hover {color:var(--lab-green);text-decoration:none}
+  .lab-nav a {font-size:.9rem;font-weight:530}
+  .lab-nav .issue {font:500 .75rem ui-monospace,Menlo,monospace;color:var(--lab-muted);letter-spacing:.03em;border-left:1px solid #4e5655;padding-left:14px;margin-left:5px}
+  body .lab-head {display:flex;align-items:center;justify-content:space-between;gap:14px 30px;padding-block:30px 25px;position:static;background:none;border:0;min-height:0}
+  .lab-head .lab-copy {min-width:0;flex:1}
+  body .lab-head h1 {font-size:clamp(2rem,3.85vw,3.8rem);letter-spacing:-.04em;line-height:1.08;max-width:none;text-wrap:balance;font-weight:710;margin:0;color:var(--lab-paper)}
+  .lab-head h1 em {color:var(--lab-green);font:italic 1.03em/1 Georgia,serif;letter-spacing:-.04em}
+  .lab-head .lab-deck {font-size:1rem;color:var(--lab-muted);line-height:1.5;max-width:65ch;margin:10px 0 0}
+  .lab-side {flex:0 1 auto;min-width:0;max-width:40%;text-align:right}
+  .lab-head .lab-side :is(.monitor,.meter,.privacy,.traffic,.network,#network-totals) {
+    color:var(--lab-green);background:none;padding:0;border:none;font:500 .8rem/1.65 ui-monospace,Menlo,monospace;
+    letter-spacing:0;margin:0;white-space:normal;overflow-wrap:anywhere;max-width:100%;
+  }
+  .lab-head .lab-side :is(.alert,.error,.blocked,.warn) {color:#ff9c91}
+  .lab-head .lab-side .monitor-top,.lab-side #network-assets,.lab-side .monitor>small:not([id]) {display:none}
+  .lab-head .lab-side .alert #network-totals {color:inherit}
+  .lab-side .lab-help {margin:7px 0 0;padding:0;border:none;background:none;display:block}
+  .lab-help summary {cursor:pointer;display:inline-flex;align-items:center;gap:9px;color:var(--lab-paper);font-size:.91rem;min-height:38px;list-style:none;font-weight:560}
+  .lab-help summary::-webkit-details-marker {display:none}
+  .lab-help summary::after {content:"";width:7px;height:7px;transform:rotate(45deg);border:solid var(--lab-green);border-width:0 1.6px 1.6px 0;margin:0 4px 4px}
+  .lab-help[open] summary::after {transform:rotate(225deg);margin-block:5px 0}
+  .lab-help ol {margin:4px 0 0;padding:0 0 0 1.4rem;max-width:39ch;font-size:.91rem;line-height:1.5;text-align:left;color:var(--lab-muted)}
+  .lab-help li::marker {color:var(--lab-green)}
+  body main {padding-block:0 48px}
+  main :is(.panel,.section,.controls,.chart,.metric,.result-card,.proof,.results-card) {border-radius:14px}
+  main :is(.panel,.section) {background:var(--lab-panel);border-color:var(--lab-line);padding:clamp(16px,1.65vw,26px)}
+  main h2,main .panel-title {font-size:clamp(1.18rem,1.58vw,1.46rem);line-height:1.25;letter-spacing:-.025em;font-weight:650}
+  main :is(input[type=number],input[type=text],select,textarea) {border-radius:8px;border-color:#445051;background:#111617;color:var(--lab-paper);caret-color:var(--lab-green)}
+  main :is(input[type=number],input[type=text],select) {min-height:42px}
+  main :is(input,textarea,select):focus {border-color:var(--lab-green)}
+  body :focus-visible {outline:2px solid var(--lab-green);outline-offset:3px}
+  main input[type=range] {cursor:ew-resize;accent-color:var(--lab-green)}
+  main button {border-radius:8px}
+  main button.primary {border-color:transparent;background:var(--lab-green);color:#10241a;font-weight:670}
+  main button.primary:enabled:hover {color:#101916;background:#baf7d6}
+  main button:disabled {cursor:not-allowed}
+  main :is(output,.numeric,td) {font-variant-numeric:tabular-nums}
+  main :is(.panel,.section):focus-within {border-color:#557969}
+  @media (max-width:940px) {
+    body .lab-head {display:block;padding-block:22px 15px}
+    .lab-side {text-align:left;max-width:none;margin-top:10px}
+    .lab-side .lab-help {margin:0}
+    .lab-help ol {max-width:none}
+    .lab-head .lab-side :is(.monitor,.meter,.privacy,.traffic,.network,#network-totals) {font-size:.75rem;text-align:left}
+  }
+  @media (max-width:640px) {
+    body .lab-nav {gap:12px;min-height:58px}
+    .lab-nav a:first-child {font-size:1rem;gap:6px}
+    .lab-nav a:first-child svg {width:25px}
+    .lab-nav a {font-size:.81rem}
+    .lab-nav .issue,.lab-nav .handle {display:none}
+    .lab-head .lab-deck {font-size:.94rem;margin-top:8px}
+    main :is(input[type=number],input[type=text],select,textarea) {font-size:16px}
+    main :is(.panel,.section) {padding:14px}
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    main button,.lab-nav a,.lab-help summary::after {transition:color .14s,background-color .15s,border-color .15s,transform .16s var(--lab-ease)}
+    main button:enabled:active {transform:scale(.965)}
+    main :is(.panel,.section) {transition:border-color .18s}
+    .lab-help[open] ol {animation:lab-in .22s var(--lab-ease)}
+    @keyframes lab-in {from {opacity:.55;transform:translateY(-5px)}}
+  }
+}
+@media print { .lab-help {display:none} }
+@media screen {
+  body main,body main.wrap,body .lab-head,body footer.wrap {width:min(91%,1300px);padding-inline:0;max-width:none}
+  body main,body main.wrap {padding-top:0}
+  body main > :first-child:not(.column) {margin-top:0}
+  body .lab-head > div {display:block;margin:0;padding:0;max-width:none}
+  body .lab-head .lab-side {max-width:40%}
+  .lab-head .lab-side :is(#network-online,#network-assets) {font-size:.75rem}
+  .lab-side .lab-help[open] {color:var(--lab-muted)}
+  main label:has(>select) {min-width:0;grid-template-columns:minmax(0,1fr)}
+  main select {min-width:0;width:100%;max-width:100%}
+  main .tab-list button {border-radius:0}
+  main .tab-list button:hover {color:var(--lab-green)}
+  main :is(.drop,.drop-zone,.file-button):focus-within {border-color:var(--lab-green)}
+  main .file-button:focus-within {outline:2px solid var(--lab-green);outline-offset:4px}
+  main .drop,main .migrator .drop-zone {padding:26px 12px;border-radius:12px;background:#131a19}
+  main .drop.dragging,main .migrator .drop-zone.dragging {background:#223e32;border-color:var(--lab-green)}
+  main .samples button[aria-pressed=true] {background:#213e32;border-color:var(--lab-green)}
+  main .samples button:hover {border-color:var(--lab-green)}
+  main :is(.metric,.controls,.chart) {font-variant-numeric:tabular-nums}
+  @media (max-width:940px) {
+    body .lab-head .lab-side {max-width:100%;margin-top:10px}
+    body .lab-head h1 {overflow-wrap:anywhere}
+  }
+  @media(max-width:480px) {
+    main .migrator,main .audit-grid {grid-template-columns:minmax(0,1fr)}
+    main .tab-list {gap:4px}
+    main .tab-list button {flex:1;font-size:.85rem}
+    main .fields:has(#renewal) {grid-template-columns:1fr}
+  }
+}
+.lab-help .lab-network {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--lab-line);padding-top:12px;margin:16px 0 4px}
+.lab-help .lab-network h2 {font-size:.88rem;margin:0;letter-spacing:0}
+.lab-help #network-assets {display:block;overflow-wrap:anywhere}
+.lab-help>small {font-size:.79rem}
+  
+  /* Episode-specific workspace */
+  @media screen {
+    :root { --lab-green:#f4c477; --lab-ink:#0e1213; --lab-panel:#171c1e }
+    body .lab-nav a:first-child svg {fill:var(--lab-green)}
+    .lab-head h1 em {color:var(--lab-green)}
+    
+    :root {--lab-line:#333a3b;--mint:#78e6b3}
+    .lab-head h1 em {font:600 .97em system-ui,sans-serif;letter-spacing:-.045em}
+    .lanes .lane,main .chart,main .controls {border-radius:4px}
+    .lanes .lane {background:#161c1d}
+    .lanes output,.lanes .delta,.lanes .rate,#contributed {font-family:ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+    .lanes .lane output {font-size:clamp(1.12rem,2vw,1.9rem);letter-spacing:-.05em}
+    .series-toggle {display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}
+    .series-toggle button {min-height:40px;border:1px solid #394543;background:#141919;color:#c6d1cf;border-radius:4px}
+    .series-toggle button[aria-pressed=true] {background:#e2ece6;color:#121919}
+    .series-toggle button[data-curve=etf][aria-pressed=true]{background:#78e6b3}
+    .series-toggle button[data-curve=fund][aria-pressed=true]{background:#f4c477}
+    .series-toggle button[data-curve=advisor][aria-pressed=true]{background:#ffa2a6}
+    @media(prefers-reduced-motion:no-preference){#curves [data-series]{transition:opacity .18s}}
+    #curves[data-focus="etf"] [data-series]:not([data-series="etf"]) {opacity:.13}
+    #curves[data-focus="fund"] [data-series]:not([data-series="fund"]) {opacity:.13}
+    #curves[data-focus="advisor"] [data-series]:not([data-series="advisor"]) {opacity:.13}
+
+  }
 </style>
 </head>
 <body>
-<header><div class="mast">
-  <div class="brand"><span class="brand-mark" aria-hidden="true"></span> ZERO MYTH LAB</div>
-  <p class="privacy" title="Page-initiated network resources after opening the document. Upload connections are disabled."><span id="privacy">Outbound requests: 0 · Bytes uploaded: 0 B</span> <small id="connection"></small></p>
-</div></header>
-<main class="wrap">
-  <h1>Fee Drag Simulator</h1>
-  <p class="intro">Compare three fee structures over the same investment path. Free, offline and zero-login.</p>
+  <nav class="wrap lab-nav" aria-label="Zero Myth Lab">
+    <a href="https://yoxm.github.io/#ep10" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 48 36" aria-hidden="true"><path d="M7 2h36l-4 8-23 16h22l-4 8H0l4-8 23-16H3zM24 22l19-13-6 13z"/></svg>Zero Myth Lab<span class="issue">EP 10</span></a>
+    <a href="https://www.youtube.com/@ZeroMythLabs" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+    <a href="https://x.com/yooeyou" target="_blank" rel="noopener noreferrer">X<span class="handle">&nbsp;@yooeyou</span> ↗</a>
+  </nav>
+
+<header class="lab-head">
+    <div class="lab-copy">
+      <h1>Investment <em>fee drag</em></h1>
+      <p class="lab-deck">Compare three fee structures using the same starting balance, contributions and returns.</p>
+    </div>
+    <div class="lab-side">
+      <p class="privacy" title="Page-initiated network resources after opening the document. Upload connections are disabled."><span id="privacy">Outbound requests: 0 · Bytes uploaded: 0 B</span> <small id="connection"></small></p>
+      <details class="lab-help">
+        <summary>How to use</summary>
+        <ol><li>Choose a starting balance and monthly contribution.</li><li>Set the time horizon and adjust annual fees.</li><li>Compare ending balances and the chart below.</li></ol>
+      </details>
+    </div>
+  </header>
+  <main class="wrap">
   <section class="controls" aria-label="Investment assumptions">
     <div class="inputs">
       <label for="initial">Starting balance ($)<input id="initial" type="number" min="0" max="1000000000" step="any" value="25000"></label>
@@ -75,6 +238,12 @@ details{margin-top:14px;padding:14px 18px}summary{cursor:pointer;font-weight:760
   </section>
   <section class="chart" aria-labelledby="chart-title">
     <div class="chart-head"><h2 id="chart-title">Compounding over time</h2><p class="fine">Mint · ETF &nbsp; Gold · Fund &nbsp; Rose · Advisor</p></div>
+    <div class="series-toggle" role="group" aria-label="Highlight a curve">
+      <button type="button" data-curve="all" aria-pressed="true">All</button>
+      <button type="button" data-curve="etf" aria-pressed="false">ETF</button>
+      <button type="button" data-curve="fund" aria-pressed="false">Fund</button>
+      <button type="button" data-curve="advisor" aria-pressed="false">Advisor</button>
+    </div>
     <svg id="curves" viewBox="0 0 960 315" role="img" aria-label="Comparison of three ending balances by year"></svg>
   </section>
   <section class="proof" aria-labelledby="spiva">
@@ -192,8 +361,8 @@ function drawChart({inputs, series}) {
   const colors = ["#78e6b3", "#f4c477", "#ffa2a6"];
   LANES.forEach((lane, i) => {
     const points = series.map(row => `${x(row.year)},${y(row.lanes[lane].balance)}`).join(" ");
-    markup += `<polyline class="series" stroke="${colors[i]}" points="${points}"/>
-      <circle cx="${x(inputs.years)}" cy="${y(series[inputs.years].lanes[lane].balance)}" r="5" fill="${colors[i]}"/>`;
+    markup += `<polyline class="series" data-series="${lane}" stroke="${colors[i]}" points="${points}"/>
+      <circle data-series="${lane}" cx="${x(inputs.years)}" cy="${y(series[inputs.years].lanes[lane].balance)}" r="5" fill="${colors[i]}"/>`;
   });
   const chart = node("curves");
   chart.setAttribute("viewBox", `0 0 ${chartWidth} 315`);
@@ -285,6 +454,13 @@ function start() {
   node("csv").addEventListener("click", () => download("fee-drag.csv", "text/csv;charset=utf-8", csvText(current)));
   node("audit").addEventListener("click", () => download("fee-drag-audit.json", "application/json", JSON.stringify(current, null, 2)));
   node("offline").addEventListener("click", () => download("fee-drag-simulator.html", "text/html;charset=utf-8", offlineFile));
+  const curveButtons = document.querySelectorAll("[data-curve]");
+  for (const choice of curveButtons) {
+    choice.addEventListener("click", () => {
+      for (const button of curveButtons) button.setAttribute("aria-pressed", String(button === choice));
+      node("curves").setAttribute("data-focus",choice.dataset.curve);
+    });
+  }
   node("print").addEventListener("click", () => window.print());
   window.matchMedia("(max-width: 595px)").addEventListener("change", () => {
     if (current) drawChart(current);
